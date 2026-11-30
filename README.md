@@ -1,12 +1,51 @@
+<div align="center">
+
+<img src="apps/web/public/favicon.svg" width="56" alt="PlatePair logo" />
+
 # PlatePair
-Offline-capable warranty evidence checking for HVAC technicians and warranty administrators.
+
+**Catch HVAC warranty evidence mistakes before the technician leaves the job site.**
+
+Offline-capable warranty evidence checking for HVAC technicians and warranty administrators, built on Firebase AI Logic hybrid inference.
+
+[![CI](https://github.com/winsznx/platepair/actions/workflows/ci.yml/badge.svg)](https://github.com/winsznx/platepair/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-14695D.svg)](LICENSE)
+![Firebase AI Logic](https://img.shields.io/badge/Firebase%20AI%20Logic-hybrid-FFA000.svg)
+![Platforms](https://img.shields.io/badge/platforms-Web%20(Chrome)%20%7C%20Android-142B2B.svg)
+
+[**Live app**](https://platepair-dd708.web.app) · [**Demo video**](https://youtu.be/D3USuM_wDzM) · [**Devpost**](https://devpost.com/software/platepair) · [How AI Logic is used](#how-firebase-ai-logic-is-used) · [Run it yourself](#run-it-yourself)
+
+<img src="docs/images/landing.png" alt="PlatePair landing page" width="860" />
+
+</div>
 
 Capture equipment, failed-part and replacement-part evidence. PlatePair uses Firebase AI Logic to read visible identifiers, checks them against a versioned claim profile, and asks for corrections before the technician leaves. Confirm the fields and export a warranty evidence packet for your existing filing process.
 
 Local AI requires a supported, prepared device. Cloud inference and workspace sharing require separate permission. PlatePair assists documentation; it does not approve warranty claims or certify equipment safety.
 
-**Live app:** https://platepair-dd708.web.app (open **Open a sample claim** for a private sample session)
-**Demo video:** https://youtu.be/D3USuM_wDzM
+## For judges: the 2-minute tour
+
+1. Open **https://platepair-dd708.web.app** and click **Open a sample claim**. It creates a private anonymous session with a Ferguson compressor job. No sign-up needed.
+2. Click **Capture failed plate**, choose **Use a sample photo**, pick the York plate and save. Click **Read on device**. On a machine without Chrome's Gemini Nano prepared, this fails and says nothing was sent to the cloud.
+3. Click **Allow cloud for this evidence**, then **Read label**. The same Firebase AI Logic call falls back to Gemini, and the badge shows the SDK's own source: **Read in the cloud**. The serial arrives as a candidate to confirm.
+4. Capture the **replacement** plate with the same York photo, then open **Issues**: "This is the same image already used for failed compressor rating plate", with a one-click retake.
+5. Retake with the Bitzer plate, confirm the serial numbers, then **Export, Export draft** to download the PDF, JSON and ZIP packet. **Activity** lists each reading run with its mode and SDK-reported source.
+
+| Cloud fallback with SDK attribution | Duplicate plate caught | Every run recorded with its real source |
+|---|---|---|
+| <img src="docs/images/cloud-read.png" alt="Evidence card showing Read in the cloud" /> | <img src="docs/images/duplicate-finding.png" alt="Issues tab showing the same image in two slots" /> | <img src="docs/images/inference-runs.png" alt="Label reading runs: only_on_device error, prefer_on_device IN_CLOUD success" /> |
+
+## Verified on the deployed app (2026-11-30)
+
+| Check | Result |
+|---|---|
+| `ONLY_ON_DEVICE` read of a restricted photo, Chrome model not prepared | Failed with `local_unavailable`; no request sent; user told to enter manually |
+| `PREFER_ON_DEVICE` read after per-photo consent | SDK returned `inferenceSource: in_cloud`, `gemini-3.5-flash-lite`, 3.6 s, schema-valid candidate |
+| App Check | reCAPTCHA Enterprise provider; AI Logic enforcement on; debug token used only for the recorded run |
+| Firestore rules | 13 emulator tests: tenant isolation, invite replay and expiry, revision conflicts, reviewer limits |
+| CI on every push | 44 engine, 16 web unit, 13 rules, 4 browser (Chrome) and 34 Android JVM tests |
+
+Not verified yet, and not claimed: an on-device Gemini Nano read (the recording machine lacked the disk space Chrome needs for the model) and the Android app on a physical phone.
 
 ## The problem
 
@@ -43,6 +82,26 @@ result.response.inferenceSource; // 'on_device' | 'in_cloud', shown to the user 
 - **App Check** (reCAPTCHA Enterprise) is initialized before AI Logic, Auth and Firestore.
 
 Each reading run is recorded on the device with mode, SDK source, outcome and duration, with no image or text content, and can be exported from **Device and local AI**.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Device["Technician device (web or Android)"]
+    C[Capture and hash photo] --> L[(IndexedDB / Room<br/>source of truth)]
+    L --> G{Consent for this<br/>exact image hash?}
+    G -- no --> N[ONLY_ON_DEVICE<br/>Gemini Nano]
+    G -- yes --> P[PREFER_ON_DEVICE<br/>Nano, else cloud]
+    N --> E[Deterministic engine<br/>R01 to R16]
+    P --> E
+    E --> H[Human confirms fields] --> X[PDF / JSON / ZIP packet]
+  end
+  P -. approved photo only .-> F[Firebase AI Logic<br/>gemini-3.5-flash-lite]
+  H -. consented projection<br/>no photos, no restricted fields .-> FS[(Firestore<br/>rules-enforced)]
+  FS --> R[Office reviewer<br/>approves exact revision]
+  AC[App Check] -. guards .-> F
+  AC -. guards .-> FS
+```
 
 ## Other Firebase services
 
