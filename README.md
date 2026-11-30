@@ -1,0 +1,104 @@
+# PlatePair
+Offline-capable warranty evidence checking for HVAC technicians and warranty administrators.
+
+Capture equipment, failed-part and replacement-part evidence. PlatePair uses Firebase AI Logic to read visible identifiers, checks them against a versioned claim profile, and asks for corrections before the technician leaves. Confirm the fields and export a warranty evidence packet for your existing filing process.
+
+Local AI requires a supported, prepared device. Cloud inference and workspace sharing require separate permission. PlatePair assists documentation; it does not approve warranty claims or certify equipment safety.
+
+## The problem
+
+A compressor warranty claim needs the right photographs and the right identifiers. Ferguson's HVAC warranty guidance asks for photos of both the failed and the replacement compressor rating plates, a Ferguson invoice and a valid serial number, within 30 days of the repair ([S01](https://www.ferguson.com/content/customer-support/warranty-information/hvac-warranty/)). ARRCO's distributor form requires three specific installation photos and both compressor serials ([S02](https://arrcoair.com/warranty-distributor/)). Solair's form states that "invalid or incomplete serial numbers will automatically stop the claim process" ([S03](https://www.solairhvac.com/index.php/warranty-and-returns/warranty?view=form)). Technicians describe capturing photos and notes in the field and transcribing them into paperwork later ([S04](https://www.reddit.com/r/HVAC/comments/1sxnm0e/how_do_you_stay_organized_on_large_service_jobs/)).
+
+The expensive mistakes are found in the office after the technician has left: the failed plate photographed twice, a serial with a misread character, a missing invoice. The equipment is often in a basement or plant room with no signal.
+
+## What it does
+
+1. The technician picks a claim profile (Ferguson, ARRCO or Solair, or a custom profile the owner publishes). Each requirement is labeled **Issuer required**, **Issuer guidance**, **PlatePair required** or **Recommended**, with the source page and the date it was checked.
+2. Photos are saved on the device first. A metadata-free reading copy is made, and both are hashed with SHA-256.
+3. Firebase AI Logic reads the label and returns a structured candidate: label kind, exact visible characters for model, serial, part and invoice numbers, and photo quality flags. Nothing is confirmed automatically.
+4. A deterministic engine (`packages/domain`) checks the job against the profile: the same file in two slots, matching failed and replacement serials, one-character near matches, the model's label kind disagreeing with the slot, invoice values that contradict the plate, missing items, impossible dates and filing windows. Every finding names the exact photo or field and the next action, such as "Retake replacement plate".
+5. The technician confirms each identifier character by character, fixes the findings, and sends the revision for review. The reviewer can be on the same device or, in a shared workspace, on another device.
+6. A PDF, JSON and ZIP packet is generated on the device, with files named for the issuer portal and a SHA-256 manifest. Unreviewed packets carry a DRAFT watermark.
+
+## How Firebase AI Logic is used
+
+The integration is in [`apps/web/src/inference/gateway.ts`](apps/web/src/inference/gateway.ts) and [`apps/web/src/inference/read-evidence.ts`](apps/web/src/inference/read-evidence.ts).
+
+```ts
+const ai = getAI(app, { backend: new GoogleAIBackend() });     // after initializeAppCheck
+getGenerativeModel(ai, { mode: InferenceMode.ONLY_ON_DEVICE, onDeviceParams });                 // restricted evidence
+getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE, onDeviceParams, inCloudParams }); // cloud allowed for this image
+const result = await model.generateContent([{ type: 'text', text: prompt }, { type: 'inlineData', inlineData }], { signal });
+result.response.inferenceSource; // 'on_device' | 'in_cloud', shown to the user as the reading source
+```
+
+- **Every photo is restricted by default.** It is read with `ONLY_ON_DEVICE`, through a model instance built without cloud parameters. If Chrome's built-in model is not ready, the read fails with "Restricted evidence has not been sent to the cloud" and the technician enters the value manually.
+- **Cloud fallback is a per-photo decision.** "Allow cloud for this evidence" records a consent event bound to the SHA-256 of that exact reading copy. Only then does the gateway use `PREFER_ON_DEVICE` with `gemini-3.5-flash-lite` as the cloud model, and the SDK decides where to run. A retaken photo has a new hash and is restricted again.
+- **Structured output on both paths.** Chrome receives a JSON Schema `responseConstraint`; the cloud model receives a `responseSchema`. The response is validated again in code (`parseExtraction`): unknown keys reject the response, disallowed fields such as customer names are dropped, and unreadable values become null.
+- **The UI shows the SDK's own attribution.** "Read on this device", "Read in the cloud", or "Execution location could not be verified" when the SDK returns no source. It never infers location from the network state.
+- **Bounded runtime.** One local read at a time, a 45-second watchdog, user cancellation through `AbortSignal`, one retry on malformed output through the same route, backoff only for network or quota errors on cloud-permitted reads, and late results discarded if the photo was retaken.
+- **App Check** (reCAPTCHA Enterprise) is initialized before AI Logic, Auth and Firestore.
+
+Each reading run is recorded on the device with mode, SDK source, outcome and duration, with no image or text content, and can be exported from **Device and local AI**.
+
+## Other Firebase services
+
+- **Authentication**: email and password with verification and reset, plus anonymous sessions for the sample claim.
+- **Cloud Firestore**: shared workspaces. An owner invites technicians and reviewers with a one-time link, and only the SHA-256 of the token is stored. A technician shares an explicit projection of a revision: confirmed non-restricted fields, findings and photo fingerprints. The reviewer approves or returns that exact revision, and the decision syncs back. Writes go through a durable IndexedDB outbox, so sharing works after reconnecting. [`firestore.rules`](firestore.rules) enforce membership, roles, base-revision checks, reviewer limits and default deny.
+- **Hosting** serves the web app with a strict Content Security Policy.
+
+Photos are not uploaded between devices in this deployment, because Cloud Storage and Cloud Functions need the Firebase Blaze plan. Reviewers match the technician's packet against the shared SHA-256 fingerprints.
+
+## Repository layout
+
+```text
+packages/domain/      TypeScript engine: profiles, rules R01–R16, normalization, hashing, output validation
+packages/contracts/   Golden fixtures shared by the TypeScript and Kotlin engines
+apps/web/             React + Vite client (IndexedDB storage, Firebase AI Logic, sharing, export)
+apps/android/         Native Kotlin + Jetpack Compose client
+tests/rules/          Firestore security rules tests (emulator)
+docs/                 Privacy and testing notes
+```
+
+## Run it yourself
+
+Prerequisites: Node 24, pnpm 12, Firebase CLI 15, Java 21 (emulators and Android), current desktop Chrome.
+
+```sh
+pnpm install --frozen-lockfile
+cp apps/web/.env.example apps/web/.env.local   # fill in your own Firebase web app values
+pnpm dev:web
+```
+
+Firebase console setup for your own project:
+
+1. Create a Firebase project and register a web app. Copy its config into `apps/web/.env.local`.
+2. **AI Logic**: Get started, then choose the Gemini Developer API.
+3. **Authentication**: enable Email/Password and Anonymous.
+4. **Firestore**: create a database, then `firebase deploy --only firestore` from the repo root.
+5. **App Check**: register the web app with reCAPTCHA Enterprise and put the site key in `VITE_FIREBASE_APPCHECK_SITE_KEY`. For local development, set `self.FIREBASE_APPCHECK_DEBUG_TOKEN = true` in the browser console before the app loads, then register the printed debug token in the console. Never commit a debug token.
+
+To run every test without a Firebase project, see [docs/testing.md](docs/testing.md). The browser tests use emulator-only demo config and never call a model.
+
+### On-device AI in Chrome
+
+Local reading uses Chrome's built-in Gemini Nano through the Prompt API:
+
+1. Use current desktop Chrome with enough free disk space for the model (Chrome lists its requirements on its built-in AI page).
+2. Enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` and restart Chrome if asked.
+3. In PlatePair, open **Device and local AI** and choose **Prepare local AI** while online. Check progress at `chrome://on-device-internals`.
+
+Without a prepared model, PlatePair still captures, checks and exports. Readings then come from cloud inference for photos you allow, or from manual entry.
+
+## Limitations
+
+- Local inference needs a supported, prepared device, and Chrome decides whether a device is eligible.
+- Model readings can be wrong. Every critical identifier needs human confirmation, and the engine never treats a model value as confirmed.
+- Different serial numbers do not prove the right part was installed. Matching serials prompt a check; they are not proof of fraud.
+- Claim profiles summarize public pages checked on 2026-11-30. The Ferguson field list came from its guidance page, not the live portal form, and is flagged for reviewer confirmation. Issuer procedures change.
+- The sample claim is a constructed scenario that uses openly licensed Wikimedia Commons photos (credited in `apps/web/public/samples/manifest.json`). No real claim was filed.
+- PlatePair is independent and not affiliated with Ferguson, ARRCO, Solair or any manufacturer shown in sample photos.
+
+## Licence
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Sample photos keep their own Creative Commons licences.
