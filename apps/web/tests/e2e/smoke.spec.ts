@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+async function openIssues(page: Page) {
+  await page.getByRole('tab', { name: /Issues/ }).click();
+  await expect(page.getByRole('tab', { name: /Issues/ })).toHaveAttribute('aria-selected', 'true');
+  return page.locator('#panel-issues');
+}
 
 test('landing page has six sections and working calls to action', async ({ page }) => {
   await page.goto('/');
@@ -26,16 +32,16 @@ test('sample claim flags the same photo in failed and replacement slots, then cl
 
   await capture('Capture failed plate', /York/);
   await capture('Capture replacement plate', /York/);
-  await page.getByRole('tab', { name: /Issues/ }).click();
-  await expect(page.getByText(/This is the same image already used for failed compressor rating plate/)).toBeVisible();
+  const issues = await openIssues(page);
+  await expect(issues.getByText(/This is the same image already used for failed compressor rating plate/)).toBeVisible();
 
-  await page.getByRole('link', { name: /Capture replacement compressor rating plate again/ }).click();
+  await issues.getByRole('link', { name: /Capture replacement compressor rating plate again/ }).click();
   await page.getByRole('button', { name: 'Use a sample photo' }).click();
   await page.locator('li', { hasText: /Bitzer/ }).getByRole('button', { name: 'Use this photo' }).click();
   await page.getByRole('button', { name: 'Save evidence' }).click();
   await page.getByRole('link', { name: 'Back to job' }).click();
-  await page.getByRole('tab', { name: /Issues/ }).click();
-  await expect(page.getByText(/This is the same image already used/)).toHaveCount(0);
+  const after = await openIssues(page);
+  await expect(after.getByText(/This is the same image already used/)).toHaveCount(0);
 });
 
 test('matching confirmed serial numbers block the job until corrected', async ({ page }) => {
@@ -46,8 +52,8 @@ test('matching confirmed serial numbers block the job until corrected', async ({
   await page.locator('#req-failed\\.serial_number').getByRole('button', { name: 'Enter manually' }).click();
   await page.getByLabel('Replacement compressor serial number').fill('50681h54116024');
   await page.locator('#req-replacement\\.serial_number').getByRole('button', { name: 'Enter manually' }).click();
-  await page.getByRole('tab', { name: /Issues/ }).click();
-  await expect(page.getByText('The failed and replacement serial numbers match. Check the replacement rating plate.')).toBeVisible();
+  const issues = await openIssues(page);
+  await expect(issues.getByText('The failed and replacement serial numbers match. Check the replacement rating plate.')).toBeVisible();
 });
 
 test('exports a draft packet locally', async ({ page }) => {
