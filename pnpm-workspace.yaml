@@ -2,3 +2,8 @@ packages:
   - apps/web
   - packages/*
   - tests/rules
+
+# Neither postinstall script is needed: the app passes Firebase config explicitly and uses prebuilt protobufjs.
+allowBuilds:
+  '@firebase/util': false
+  protobufjs: false
