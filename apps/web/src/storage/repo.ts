@@ -410,3 +410,15 @@ export async function hasConsent(ev: Pick<LocalEvidence, 'id' | 'derivativeHash'
   const latest = events.at(-1);
   return Boolean(latest && latest.decision === 'allow' && latest.contentHash === ev.derivativeHash && latest.policyVersion === CONSENT_POLICY_VERSION);
 }
+
+/** Move a job to a newer profile version. Revision increments, so prior reviews and packets are superseded. */
+export async function rebaseJobProfile(jobId: string, uid: string, nextProfileId: string): Promise<void> {
+  await db.transaction('rw', [db.jobs, db.activity, db.packets, db.reviews], async () => {
+    const job = await db.jobs.get(jobId);
+    if (!job) throw new Error('Job not found');
+    const previous = job.profileId;
+    await db.jobs.update(jobId, { profileId: nextProfileId });
+    await bumpRevision(jobId);
+    await logActivity(job.accountScope, jobId, uid, 'profile_rebased', `${previous} to ${nextProfileId}`);
+  });
+}

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { findingMessage, requirementApplies, type ComponentRole, type Finding } from '@platepair/domain';
+import { diffProfiles, findingMessage, requirementApplies, type ComponentRole, type Finding } from '@platepair/domain';
 import { displayStage, useJobBundle, type JobBundle } from '../../app/hooks';
 import { useWorkspace } from '../../app/layout';
 import { Dialog, EmptyState, Field, Notice, PageHeader, SeverityTag, Spinner, formatDateTime } from '../../components/ui';
 import { canCapture, canReview } from '../../features/workspaces/workspace';
 import { db, type LocalReview } from '../../storage/db';
-import { archiveJob, deleteJobLocal, reopenFinding, resolveFinding } from '../../storage/repo';
+import { archiveJob, customProfiles, deleteJobLocal, rebaseJobProfile, reopenFinding, resolveFinding } from '../../storage/repo';
 import { EvidenceSlot } from './evidence-slot';
 import { AttestationRow, FieldRow } from './field-row';
 import { ReviewTab } from './review-tab';
@@ -69,6 +69,7 @@ export function JobPage() {
       {returned && job.reviewedRevision !== job.revision && !inReview && (
         <div className="mb-4"><Notice tone="warn" title="Corrections requested by the reviewer." action={<button className="btn btn-secondary btn-sm" onClick={() => setParams({ tab: 'review' })}>View requested corrections</button>}>{returned.comments}</Notice></div>
       )}
+      <RebaseNotice bundle={bundle} readOnly={readOnly} />
       <NextAction bundle={bundle} open={open} onTab={(t) => setParams({ tab: t })} />
 
       <div role="tablist" aria-label="Job sections" className="mb-5 flex gap-1 overflow-x-auto border-b border-rule">
@@ -95,6 +96,34 @@ export function JobPage() {
         {tab === 'activity' && <ActivityTab jobId={job.id} />}
       </div>
     </>
+  );
+}
+
+function RebaseNotice({ bundle, readOnly }: { bundle: JobBundle; readOnly: boolean }) {
+  const { scope, uid } = useWorkspace();
+  const [open, setOpen] = useState(false);
+  const newer = useLiveQuery(async () => {
+    if (bundle.profile.origin !== 'custom') return null;
+    const all = await customProfiles(scope);
+    return all.filter((p) => p.profileId === bundle.profile.profileId && p.version > bundle.profile.version).sort((a, b) => b.version - a.version)[0] ?? null;
+  }, [scope, bundle.profile.id]);
+  if (!newer) return null;
+  const diff = diffProfiles(bundle.profile, newer);
+  return (
+    <div className="mb-5">
+      <Notice tone="info" title={`Version ${newer.version} of this profile is available. This job uses version ${bundle.profile.version}.`} action={!readOnly && <button className="btn btn-secondary btn-sm" onClick={() => setOpen(true)}>Compare versions</button>} />
+      <Dialog
+        open={open}
+        title={`Move this job to version ${newer.version}?`}
+        onClose={() => setOpen(false)}
+        actions={<><button className="btn btn-secondary" onClick={() => setOpen(false)}>Keep version {bundle.profile.version}</button><button className="btn btn-primary" onClick={async () => { await rebaseJobProfile(bundle.job.id, uid, newer.id); setOpen(false); }}>Move to version {newer.version}</button></>}
+      >
+        <ul className="max-h-60 space-y-1 overflow-auto text-sm">
+          {diff.length === 0 ? <li>No requirement changes.</li> : diff.map((d) => <li key={d.key}><span className="mono">{d.key}</span>: {d.change}{d.before ? ` (was ${d.before})` : ''}{d.after ? ` (now ${d.after})` : ''}</li>)}
+        </ul>
+        <p className="mt-3 text-sm">Checks are recalculated and any review of this job must be done again.</p>
+      </Dialog>
+    </div>
   );
 }
 
