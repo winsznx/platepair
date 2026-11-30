@@ -18,6 +18,8 @@ test-results/
 .env
 .env.*
 !.env.example
+# Emulator-only demo config used by browser tests; contains no real project values.
+!apps/web/.env.e2e
 *.keystore
 *.jks
 service-account*.json
