@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two stacked rating plates. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#F6F7F5" android:pathData="M34,36h34a4,4 0,0 1,4 4v18a4,4 0,0 1,-4 4h-34a4,4 0,0 1,-4 -4v-18a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#14695D" android:pathData="M37,43h20v3h-20zM37,50h28v3h-28z" />
+    <path android:fillColor="#F6F7F5" android:fillAlpha="0.6" android:pathData="M40,66h34a4,4 0,0 1,4 4v4h-42v-4a4,4 0,0 1,4 -4z" />
+</vector>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only camera handoff files and finished export packets are shareable. Evidence storage is not listed. -->
+<paths>
+    <cache-path name="capture" path="capture/" />
+    <cache-path name="exports" path="exports/" />
+</paths>
