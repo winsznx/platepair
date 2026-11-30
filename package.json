@@ -1,0 +1,16 @@
+{
+  "name": "platepair",
+  "private": true,
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.16.1",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:web": "pnpm --filter @platepair/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-platepair \"pnpm --filter @platepair/rules-tests test\"",
+    "test:e2e": "pnpm --filter @platepair/web test:e2e"
+  }
+}

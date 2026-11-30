@@ -1,0 +1,44 @@
+# Private planning, research and recordings
+internal/
+*.mp4
+*.mov
+*.webm
+*.mkv
+
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+.firebase/
+firebase-debug*.log
+firestore-debug.log
+ui-debug.log
+
+# Android
+apps/android/.gradle/
+apps/android/build/
+apps/android/**/build/
+apps/android/local.properties
+apps/android/.idea/
+*.apk
+*.aab
+.kotlin/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

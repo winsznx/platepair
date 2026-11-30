@@ -1,0 +1,1173 @@
+{
+ "schemaVersion": 1,
+ "fixtures": [
+  {
+   "name": "ferguson_empty_job",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [],
+   "fields": [],
+   "expect": {
+    "readiness": "incomplete",
+    "mustInclude": [
+     "R01:missing_evidence",
+     "R02:missing_field",
+     "R10:attestation_missing",
+     "R12:condition_unknown",
+     "R12:external_review"
+    ],
+    "mustExclude": [
+     "R03",
+     "R04"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_same_file_in_failed_and_replacement",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement"
+    }
+   ],
+   "fields": [],
+   "expect": {
+    "readiness": "needs_correction",
+    "mustInclude": [
+     "R03:same_file"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_candidate_serial_match",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement"
+    }
+   ],
+   "fields": [
+    {
+     "key": "failed.serial_number",
+     "candidates": [
+      {
+       "value": "17A1234567",
+       "evidenceId": "e1",
+       "observationId": "o-e1",
+       "state": "visible"
+      }
+     ]
+    },
+    {
+     "key": "replacement.serial_number",
+     "candidates": [
+      {
+       "value": " 17a1234567",
+       "evidenceId": "e2",
+       "observationId": "o-e2",
+       "state": "visible"
+      }
+     ]
+    }
+   ],
+   "expect": {
+    "readiness": "needs_correction",
+    "mustInclude": [
+     "R05:candidate_identifier_match"
+    ],
+    "mustExclude": [
+     "R03",
+     "R04"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_confirmed_serial_match_blocks",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement"
+    },
+    {
+     "id": "e3",
+     "requirementId": "invoice_document",
+     "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "status": "active",
+     "mime": "application/pdf",
+     "bytes": 200000
+    }
+   ],
+   "fields": [
+    {
+     "key": "claim_variant",
+     "candidates": [],
+     "confirmedValue": "compressor"
+    },
+    {
+     "key": "base_unit.model_number",
+     "candidates": [],
+     "confirmedValue": "24ABC636A003"
+    },
+    {
+     "key": "base_unit.serial_number",
+     "candidates": [],
+     "confirmedValue": "2419E12345"
+    },
+    {
+     "key": "failed.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "failed.serial_number",
+     "candidates": [],
+     "confirmedValue": "17A1234567"
+    },
+    {
+     "key": "replacement.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "replacement.serial_number",
+     "candidates": [],
+     "confirmedValue": "17A1234567"
+    },
+    {
+     "key": "invoice_number",
+     "candidates": [],
+     "confirmedValue": "INV-0042"
+    },
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-20"
+    },
+    {
+     "key": "failure_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-18"
+    },
+    {
+     "key": "install_date",
+     "candidates": [],
+     "confirmedValue": "2019-05-02"
+    },
+    {
+     "key": "homeowner_name",
+     "candidates": [],
+     "confirmedValue": "Test Owner"
+    },
+    {
+     "key": "homeowner_address",
+     "candidates": [],
+     "confirmedValue": "1 Test Way"
+    },
+    {
+     "key": "attest.repair_completed",
+     "candidates": [],
+     "confirmedValue": "yes"
+    },
+    {
+     "key": "attest.purchased_through_ferguson",
+     "candidates": [],
+     "confirmedValue": "yes"
+    }
+   ],
+   "expect": {
+    "readiness": "needs_correction",
+    "mustInclude": [
+     "R04:confirmed_identifier_match"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_leading_zero_is_distinct",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement"
+    },
+    {
+     "id": "e3",
+     "requirementId": "invoice_document",
+     "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "status": "active",
+     "mime": "application/pdf",
+     "bytes": 200000
+    }
+   ],
+   "fields": [
+    {
+     "key": "claim_variant",
+     "candidates": [],
+     "confirmedValue": "compressor"
+    },
+    {
+     "key": "base_unit.model_number",
+     "candidates": [],
+     "confirmedValue": "24ABC636A003"
+    },
+    {
+     "key": "base_unit.serial_number",
+     "candidates": [],
+     "confirmedValue": "2419E12345"
+    },
+    {
+     "key": "failed.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "failed.serial_number",
+     "candidates": [],
+     "confirmedValue": "0123456789"
+    },
+    {
+     "key": "replacement.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "replacement.serial_number",
+     "candidates": [],
+     "confirmedValue": "123456789"
+    },
+    {
+     "key": "invoice_number",
+     "candidates": [],
+     "confirmedValue": "INV-0042"
+    },
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-20"
+    },
+    {
+     "key": "failure_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-18"
+    },
+    {
+     "key": "install_date",
+     "candidates": [],
+     "confirmedValue": "2019-05-02"
+    },
+    {
+     "key": "homeowner_name",
+     "candidates": [],
+     "confirmedValue": "Test Owner"
+    },
+    {
+     "key": "homeowner_address",
+     "candidates": [],
+     "confirmedValue": "1 Test Way"
+    },
+    {
+     "key": "attest.repair_completed",
+     "candidates": [],
+     "confirmedValue": "yes"
+    },
+    {
+     "key": "attest.purchased_through_ferguson",
+     "candidates": [],
+     "confirmedValue": "yes"
+    }
+   ],
+   "expect": {
+    "mustExclude": [
+     "R04",
+     "R05:candidate_identifier_match"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_o_and_zero_not_folded",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement"
+    },
+    {
+     "id": "e3",
+     "requirementId": "invoice_document",
+     "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "status": "active",
+     "mime": "application/pdf",
+     "bytes": 200000
+    }
+   ],
+   "fields": [
+    {
+     "key": "claim_variant",
+     "candidates": [],
+     "confirmedValue": "compressor"
+    },
+    {
+     "key": "base_unit.model_number",
+     "candidates": [],
+     "confirmedValue": "24ABC636A003"
+    },
+    {
+     "key": "base_unit.serial_number",
+     "candidates": [],
+     "confirmedValue": "2419E12345"
+    },
+    {
+     "key": "failed.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "failed.serial_number",
+     "candidates": [],
+     "confirmedValue": "17A1O34567"
+    },
+    {
+     "key": "replacement.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "replacement.serial_number",
+     "candidates": [],
+     "confirmedValue": "17A1034567"
+    },
+    {
+     "key": "invoice_number",
+     "candidates": [],
+     "confirmedValue": "INV-0042"
+    },
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-20"
+    },
+    {
+     "key": "failure_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-18"
+    },
+    {
+     "key": "install_date",
+     "candidates": [],
+     "confirmedValue": "2019-05-02"
+    },
+    {
+     "key": "homeowner_name",
+     "candidates": [],
+     "confirmedValue": "Test Owner"
+    },
+    {
+     "key": "homeowner_address",
+     "candidates": [],
+     "confirmedValue": "1 Test Way"
+    },
+    {
+     "key": "attest.repair_completed",
+     "candidates": [],
+     "confirmedValue": "yes"
+    },
+    {
+     "key": "attest.purchased_through_ferguson",
+     "candidates": [],
+     "confirmedValue": "yes"
+    }
+   ],
+   "expect": {
+    "mustInclude": [
+     "R05:identifier_near_match"
+    ],
+    "mustExclude": [
+     "R04"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_complete_only_external_review",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement"
+    },
+    {
+     "id": "e3",
+     "requirementId": "invoice_document",
+     "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "status": "active",
+     "mime": "application/pdf",
+     "bytes": 200000
+    }
+   ],
+   "fields": [
+    {
+     "key": "claim_variant",
+     "candidates": [],
+     "confirmedValue": "compressor"
+    },
+    {
+     "key": "base_unit.model_number",
+     "candidates": [],
+     "confirmedValue": "24ABC636A003"
+    },
+    {
+     "key": "base_unit.serial_number",
+     "candidates": [],
+     "confirmedValue": "2419E12345"
+    },
+    {
+     "key": "failed.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "failed.serial_number",
+     "candidates": [],
+     "confirmedValue": "17A1234567"
+    },
+    {
+     "key": "replacement.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "replacement.serial_number",
+     "candidates": [],
+     "confirmedValue": "24B7654321"
+    },
+    {
+     "key": "invoice_number",
+     "candidates": [],
+     "confirmedValue": "INV-0042"
+    },
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-20"
+    },
+    {
+     "key": "failure_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-18"
+    },
+    {
+     "key": "install_date",
+     "candidates": [],
+     "confirmedValue": "2019-05-02"
+    },
+    {
+     "key": "homeowner_name",
+     "candidates": [],
+     "confirmedValue": "Test Owner"
+    },
+    {
+     "key": "homeowner_address",
+     "candidates": [],
+     "confirmedValue": "1 Test Way"
+    },
+    {
+     "key": "attest.repair_completed",
+     "candidates": [],
+     "confirmedValue": "yes"
+    },
+    {
+     "key": "attest.purchased_through_ferguson",
+     "candidates": [],
+     "confirmedValue": "yes"
+    }
+   ],
+   "expect": {
+    "readiness": "incomplete",
+    "mustInclude": [
+     "R12:external_review"
+    ],
+    "mustExclude": [
+     "R01",
+     "R02:missing_field",
+     "R03",
+     "R04",
+     "R05",
+     "R08",
+     "R10",
+     "R09"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_repair_before_failure",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement"
+    },
+    {
+     "id": "e3",
+     "requirementId": "invoice_document",
+     "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "status": "active",
+     "mime": "application/pdf",
+     "bytes": 200000
+    }
+   ],
+   "fields": [
+    {
+     "key": "claim_variant",
+     "candidates": [],
+     "confirmedValue": "compressor"
+    },
+    {
+     "key": "base_unit.model_number",
+     "candidates": [],
+     "confirmedValue": "24ABC636A003"
+    },
+    {
+     "key": "base_unit.serial_number",
+     "candidates": [],
+     "confirmedValue": "2419E12345"
+    },
+    {
+     "key": "failed.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "failed.serial_number",
+     "candidates": [],
+     "confirmedValue": "17A1234567"
+    },
+    {
+     "key": "replacement.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "replacement.serial_number",
+     "candidates": [],
+     "confirmedValue": "24B7654321"
+    },
+    {
+     "key": "invoice_number",
+     "candidates": [],
+     "confirmedValue": "INV-0042"
+    },
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-10"
+    },
+    {
+     "key": "failure_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-18"
+    },
+    {
+     "key": "install_date",
+     "candidates": [],
+     "confirmedValue": "2019-05-02"
+    },
+    {
+     "key": "homeowner_name",
+     "candidates": [],
+     "confirmedValue": "Test Owner"
+    },
+    {
+     "key": "homeowner_address",
+     "candidates": [],
+     "confirmedValue": "1 Test Way"
+    },
+    {
+     "key": "attest.repair_completed",
+     "candidates": [],
+     "confirmedValue": "yes"
+    },
+    {
+     "key": "attest.purchased_through_ferguson",
+     "candidates": [],
+     "confirmedValue": "yes"
+    }
+   ],
+   "expect": {
+    "readiness": "needs_correction",
+    "mustInclude": [
+     "R08:date_order"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_unit_exchange_needs_authorization",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement"
+    },
+    {
+     "id": "e3",
+     "requirementId": "invoice_document",
+     "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "status": "active",
+     "mime": "application/pdf",
+     "bytes": 200000
+    }
+   ],
+   "fields": [
+    {
+     "key": "claim_variant",
+     "candidates": [],
+     "confirmedValue": "unit"
+    },
+    {
+     "key": "base_unit.model_number",
+     "candidates": [],
+     "confirmedValue": "24ABC636A003"
+    },
+    {
+     "key": "base_unit.serial_number",
+     "candidates": [],
+     "confirmedValue": "2419E12345"
+    },
+    {
+     "key": "failed.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "failed.serial_number",
+     "candidates": [],
+     "confirmedValue": "17A1234567"
+    },
+    {
+     "key": "replacement.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "replacement.serial_number",
+     "candidates": [],
+     "confirmedValue": "24B7654321"
+    },
+    {
+     "key": "invoice_number",
+     "candidates": [],
+     "confirmedValue": "INV-0042"
+    },
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-20"
+    },
+    {
+     "key": "failure_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-18"
+    },
+    {
+     "key": "install_date",
+     "candidates": [],
+     "confirmedValue": "2019-05-02"
+    },
+    {
+     "key": "homeowner_name",
+     "candidates": [],
+     "confirmedValue": "Test Owner"
+    },
+    {
+     "key": "homeowner_address",
+     "candidates": [],
+     "confirmedValue": "1 Test Way"
+    },
+    {
+     "key": "attest.repair_completed",
+     "candidates": [],
+     "confirmedValue": "yes"
+    },
+    {
+     "key": "attest.purchased_through_ferguson",
+     "candidates": [],
+     "confirmedValue": "yes"
+    }
+   ],
+   "expect": {
+    "mustInclude": [
+     "R02:missing_field",
+     "R10:attestation_missing"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_invoice_conflict",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement"
+    },
+    {
+     "id": "e3",
+     "requirementId": "invoice_document",
+     "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "status": "active",
+     "mime": "application/pdf",
+     "bytes": 200000
+    }
+   ],
+   "fields": [
+    {
+     "key": "claim_variant",
+     "candidates": [],
+     "confirmedValue": "compressor"
+    },
+    {
+     "key": "base_unit.model_number",
+     "candidates": [],
+     "confirmedValue": "24ABC636A003"
+    },
+    {
+     "key": "base_unit.serial_number",
+     "candidates": [],
+     "confirmedValue": "2419E12345"
+    },
+    {
+     "key": "failed.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "failed.serial_number",
+     "candidates": [],
+     "confirmedValue": "17A1234567"
+    },
+    {
+     "key": "replacement.model_number",
+     "candidates": [],
+     "confirmedValue": "ZP31K5E-PFV-830"
+    },
+    {
+     "key": "replacement.serial_number",
+     "candidates": [
+      {
+       "value": "24B7654322",
+       "evidenceId": "e3",
+       "observationId": "o-e3",
+       "state": "visible"
+      }
+     ],
+     "confirmedValue": "24B7654321"
+    },
+    {
+     "key": "invoice_number",
+     "candidates": [],
+     "confirmedValue": "INV-0042"
+    },
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-20"
+    },
+    {
+     "key": "failure_date",
+     "candidates": [],
+     "confirmedValue": "2026-11-18"
+    },
+    {
+     "key": "install_date",
+     "candidates": [],
+     "confirmedValue": "2019-05-02"
+    },
+    {
+     "key": "homeowner_name",
+     "candidates": [],
+     "confirmedValue": "Test Owner"
+    },
+    {
+     "key": "homeowner_address",
+     "candidates": [],
+     "confirmedValue": "1 Test Way"
+    },
+    {
+     "key": "attest.repair_completed",
+     "candidates": [],
+     "confirmedValue": "yes"
+    },
+    {
+     "key": "attest.purchased_through_ferguson",
+     "candidates": [],
+     "confirmedValue": "yes"
+    }
+   ],
+   "expect": {
+    "mustInclude": [
+     "R07:document_conflict"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_kind_mismatch_and_quality",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "e1",
+     "requirementId": "failed.plate_photo",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed",
+     "inferredKind": "invoice"
+    },
+    {
+     "id": "e2",
+     "requirementId": "replacement.plate_photo",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "replacement",
+     "qualityFlags": [
+      "glare"
+     ]
+    }
+   ],
+   "fields": [],
+   "expect": {
+    "readiness": "needs_correction",
+    "mustInclude": [
+     "R06:kind_mismatch",
+     "R13:quality_problem"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_future_and_invalid_dates",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [],
+   "fields": [
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2026-12-25"
+    },
+    {
+     "key": "install_date",
+     "candidates": [],
+     "confirmedValue": "2026-02-30"
+    }
+   ],
+   "expect": {
+    "mustInclude": [
+     "R08:future_date",
+     "R08:invalid_date"
+    ]
+   }
+  },
+  {
+   "name": "ferguson_deadline_past",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [],
+   "fields": [
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2026-09-01"
+    }
+   ],
+   "expect": {
+    "mustInclude": [
+     "R09:deadline_past"
+    ],
+    "dueDate": "2026-10-01"
+   }
+  },
+  {
+   "name": "arrco_preparing_for_distributor",
+   "profileId": "arrco-distributor-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [],
+   "fields": [
+    {
+     "key": "applicant_role",
+     "candidates": [],
+     "confirmedValue": "preparing_for_distributor"
+    }
+   ],
+   "expect": {
+    "mustInclude": [
+     "R11:applicant_role",
+     "R01:missing_evidence"
+    ]
+   }
+  },
+  {
+   "name": "arrco_recommended_plates_not_required",
+   "profileId": "arrco-distributor-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "a1",
+     "requirementId": "arrco.contactor_capacitor",
+     "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000
+    },
+    {
+     "id": "a2",
+     "requirementId": "arrco.capacitor_top",
+     "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000
+    },
+    {
+     "id": "a3",
+     "requirementId": "arrco.failed_brazed",
+     "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 200000,
+     "role": "failed"
+    }
+   ],
+   "fields": [],
+   "expect": {
+    "mustExclude": [
+     "R01"
+    ]
+   }
+  },
+  {
+   "name": "arrco_file_over_10mb",
+   "profileId": "arrco-distributor-compressor@1",
+   "today": "2026-11-30",
+   "evidence": [
+    {
+     "id": "a1",
+     "requirementId": "arrco.contactor_capacitor",
+     "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+     "status": "active",
+     "mime": "image/jpeg",
+     "bytes": 11534336
+    }
+   ],
+   "fields": [],
+   "expect": {
+    "mustInclude": [
+     "R13:file_too_large"
+    ]
+   }
+  },
+  {
+   "name": "solair_two_parts_blocked",
+   "profileId": "solair-compressor-single-part@1",
+   "today": "2026-11-30",
+   "evidence": [],
+   "fields": [
+    {
+     "key": "failed_part_count",
+     "candidates": [],
+     "confirmedValue": "2"
+    }
+   ],
+   "expect": {
+    "readiness": "needs_correction",
+    "mustInclude": [
+     "R14:single_part"
+    ]
+   }
+  },
+  {
+   "name": "solair_deadline_from_failure",
+   "profileId": "solair-compressor-single-part@1",
+   "today": "2026-11-30",
+   "evidence": [],
+   "fields": [
+    {
+     "key": "failure_date",
+     "candidates": [],
+     "confirmedValue": "2026-09-05"
+    }
+   ],
+   "expect": {
+    "mustInclude": [
+     "R09:deadline_near"
+    ],
+    "dueDate": "2026-12-04"
+   }
+  },
+  {
+   "name": "stale_review",
+   "profileId": "solair-compressor-single-part@1",
+   "today": "2026-11-30",
+   "revision": 5,
+   "reviewedRevision": 3,
+   "evidence": [],
+   "fields": [],
+   "expect": {
+    "mustInclude": [
+     "R16:stale_review"
+    ]
+   }
+  },
+  {
+   "name": "leap_day_deadline",
+   "profileId": "ferguson-hvac-compressor@1",
+   "today": "2028-02-29",
+   "evidence": [],
+   "fields": [
+    {
+     "key": "repair_date",
+     "candidates": [],
+     "confirmedValue": "2028-02-01"
+    }
+   ],
+   "expect": {
+    "dueDate": "2028-03-02"
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@platepair/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Golden reconciliation fixtures shared by the TypeScript and Kotlin engines."
+}
