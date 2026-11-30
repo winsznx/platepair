@@ -90,6 +90,19 @@ Local reading uses Chrome's built-in Gemini Nano through the Prompt API:
 
 Without a prepared model, PlatePair still captures, checks and exports. Readings then come from cloud inference for photos you allow, or from manual entry.
 
+### Android
+
+The native app (`apps/android`, Kotlin and Jetpack Compose, minSdk 26, compileSdk 36) uses `firebase-ai` 18.2.0 with `firebase-ai-ondevice` 16.0.0-beta08 for the same routing: `ONLY_ON_DEVICE` by default, `PREFER_ON_DEVICE` with `gemini-3.5-flash-lite` only for a photo you allow, one Bitmap per request, and the SDK's `inferenceSource` shown on screen. The integration is in [`ExtractionService.kt`](apps/android/app/src/main/java/app/platepair/android/ai/ExtractionService.kt) and [`InferenceRouting.kt`](apps/android/app/src/main/java/app/platepair/android/ai/InferenceRouting.kt). The `:core:domain` module is a Kotlin port of the engine. Its tests check every golden fixture and compare all 280 findings, byte for byte, with output recorded from the TypeScript engine.
+
+```sh
+cd apps/android
+# local.properties (gitignored): sdk.dir plus firebase.apiKey, firebase.appId, firebase.projectId,
+# firebase.storageBucket and firebase.gcmSenderId from your Firebase Android app registration
+./gradlew testDebugUnitTest assembleDebug
+```
+
+Debug builds use the App Check debug provider (register the token Logcat prints); release builds use Play Integrity. On-device reading needs a phone that supports Gemini Nano through ML Kit GenAI and AICore.
+
 ## Limitations
 
 - Local inference needs a supported, prepared device, and Chrome decides whether a device is eligible.
