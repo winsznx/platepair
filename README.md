@@ -6,6 +6,7 @@ Capture equipment, failed-part and replacement-part evidence. PlatePair uses Fir
 Local AI requires a supported, prepared device. Cloud inference and workspace sharing require separate permission. PlatePair assists documentation; it does not approve warranty claims or certify equipment safety.
 
 **Live app:** https://platepair-dd708.web.app (open **Open a sample claim** for a private sample session)
+**Demo video:** https://youtu.be/D3USuM_wDzM
 
 ## The problem
 
