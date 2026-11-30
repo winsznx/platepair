@@ -86,21 +86,42 @@ Each reading run is recorded on the device with mode, SDK source, outcome and du
 ## Architecture
 
 ```mermaid
-flowchart LR
-  subgraph Device["Technician device (web or Android)"]
-    C[Capture and hash photo] --> L[(IndexedDB / Room<br/>source of truth)]
-    L --> G{Consent for this<br/>exact image hash?}
-    G -- no --> N[ONLY_ON_DEVICE<br/>Gemini Nano]
-    G -- yes --> P[PREFER_ON_DEVICE<br/>Nano, else cloud]
-    N --> E[Deterministic engine<br/>R01 to R16]
-    P --> E
-    E --> H[Human confirms fields] --> X[PDF / JSON / ZIP packet]
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "IBM Plex Sans, Helvetica, Arial, sans-serif", "fontSize": "14px", "primaryColor": "#E3EFEC", "primaryBorderColor": "#14695D", "primaryTextColor": "#142B2B", "lineColor": "#5F716F", "clusterBkg": "#F6F7F5", "clusterBorder": "#B9C2BE", "edgeLabelBackground": "#FFFFFF"}}}%%
+flowchart TD
+  subgraph DEVICE["Technician device: web or Android"]
+    CAP["Capture photo, save locally, SHA-256"]
+    STORE[("IndexedDB or Room: source of truth")]
+    GATE{"Cloud consent for this exact image hash?"}
+    LOCAL["ONLY_ON_DEVICE: Gemini Nano"]
+    HYBRID["PREFER_ON_DEVICE: Nano first, cloud fallback"]
+    ENGINE["Deterministic engine: rules R01 to R16"]
+    HUMAN["Technician confirms each identifier"]
+    PACKET["PDF, JSON and ZIP packet with SHA-256 manifest"]
+    CAP --> STORE --> GATE
+    GATE -->|"No: restricted"| LOCAL
+    GATE -->|"Yes"| HYBRID
+    LOCAL --> ENGINE
+    HYBRID --> ENGINE
+    ENGINE --> HUMAN --> PACKET
   end
-  P -. approved photo only .-> F[Firebase AI Logic<br/>gemini-3.5-flash-lite]
-  H -. consented projection<br/>no photos, no restricted fields .-> FS[(Firestore<br/>rules-enforced)]
-  FS --> R[Office reviewer<br/>approves exact revision]
-  AC[App Check] -. guards .-> F
-  AC -. guards .-> FS
+  CLOUD["Firebase AI Logic: gemini-3.5-flash-lite"]
+  FIRESTORE[("Cloud Firestore: rules enforced")]
+  REVIEWER["Office reviewer approves the exact revision"]
+  APPCHECK["Firebase App Check"]
+  HYBRID -.->|"approved photo only"| CLOUD
+  HUMAN -.->|"consented fields, no photos"| FIRESTORE
+  FIRESTORE --> REVIEWER
+  APPCHECK -.-> CLOUD
+  APPCHECK -.-> FIRESTORE
+
+  classDef device fill:#FFFFFF,stroke:#14695D,stroke-width:1.5px,color:#142B2B
+  classDef decision fill:#FBF0DE,stroke:#9A5700,stroke-width:1.5px,color:#142B2B
+  classDef firebase fill:#142B2B,stroke:#142B2B,color:#F6F7F5
+  classDef output fill:#E3EFEC,stroke:#14695D,stroke-width:1.5px,color:#142B2B
+  class CAP,STORE,LOCAL,HYBRID,ENGINE,HUMAN device
+  class GATE decision
+  class CLOUD,FIRESTORE,APPCHECK firebase
+  class PACKET,REVIEWER output
 ```
 
 ## Other Firebase services
