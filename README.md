@@ -5,6 +5,8 @@ Capture equipment, failed-part and replacement-part evidence. PlatePair uses Fir
 
 Local AI requires a supported, prepared device. Cloud inference and workspace sharing require separate permission. PlatePair assists documentation; it does not approve warranty claims or certify equipment safety.
 
+**Live app:** https://platepair-dd708.web.app (open **Open a sample claim** for a private sample session)
+
 ## The problem
 
 A compressor warranty claim needs the right photographs and the right identifiers. Ferguson's HVAC warranty guidance asks for photos of both the failed and the replacement compressor rating plates, a Ferguson invoice and a valid serial number, within 30 days of the repair ([S01](https://www.ferguson.com/content/customer-support/warranty-information/hvac-warranty/)). ARRCO's distributor form requires three specific installation photos and both compressor serials ([S02](https://arrcoair.com/warranty-distributor/)). Solair's form states that "invalid or incomplete serial numbers will automatically stop the claim process" ([S03](https://www.solairhvac.com/index.php/warranty-and-returns/warranty?view=form)). Technicians describe capturing photos and notes in the field and transcribing them into paperwork later ([S04](https://www.reddit.com/r/HVAC/comments/1sxnm0e/how_do_you_stay_organized_on_large_service_jobs/)).
