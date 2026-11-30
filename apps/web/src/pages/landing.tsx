@@ -75,7 +75,7 @@ export function LandingPage() {
           <div>
             <h2 id="example" className="text-2xl font-semibold tracking-tight">Two photographs. One serial number.</h2>
             <p className="mt-3 text-ink-2">If a replacement plate appears to match the failed part, PlatePair flags the conflict and asks you to check the replacement plate.</p>
-            <p className="mt-3 text-ink-2">Model numbers can legitimately match. Serial numbers are compared character by character, so <span className="mono">0O17</span> and <span className="mono">0017</span> are never treated as the same.</p>
+            <p className="mt-3 text-ink-2">Model numbers can legitimately match. Serial numbers are compared character by character. The letter O and the digit 0 are never treated as the same, and leading zeros are kept.</p>
             <Link to="/demo" className="btn btn-primary mt-6">Try the evidence check</Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">

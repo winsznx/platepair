@@ -58,7 +58,7 @@ export function JobPage() {
             <span className="tag text-ink">{stage}</span>
             <span>Revision {job.revision}</span>
             <span>·</span>
-            <span>{job.syncState === 'local_only' ? 'Saved on this device only' : job.syncState}</span>
+            <span>{job.sharedRevision === null ? 'Saved on this device only' : job.syncState === 'synced' && job.sharedRevision === job.revision ? `Shared revision ${job.sharedRevision}` : job.syncState === 'pending' ? 'Waiting to sync' : job.syncState === 'conflict' ? 'Changed on another device' : job.syncState === 'failed' ? 'Sync blocked' : `Changed since shared revision ${job.sharedRevision}`}</span>
             {result.dueDate && <><span>·</span><span>Estimated filing date <span className="mono">{result.dueDate}</span></span></>}
             {job.isDemo && <span className="tag text-amber">Constructed scenario</span>}
           </span>

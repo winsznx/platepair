@@ -209,7 +209,7 @@ export function reconcile(input: ReconcileInput): ReconcileResult {
           subjects: { pair: [a.sha256, b.sha256].sort(), reqs: [a.requirementId, b.requirementId].sort() },
           requirementId: second.requirementId,
           affectedEvidenceIds: [first.id, second.id],
-          action: { kind: 'retake', requirementId: second.requirementId, label: `Capture ${secondReq?.label ?? 'evidence'} again` },
+          action: { kind: 'retake', requirementId: second.requirementId, label: `Capture ${lowerFirst(secondReq?.label ?? 'evidence')} again` },
           resolvable: false,
         });
         continue;
@@ -569,6 +569,10 @@ function dateFinding(
     action: { kind: 'enter', requirementId: key, label: 'Correct the date' },
     resolvable: false,
   };
+}
+
+function lowerFirst(value: string): string {
+  return value.charAt(0).toLowerCase() + value.slice(1);
 }
 
 function labelFor(requirements: readonly Requirement[], key: string): string {

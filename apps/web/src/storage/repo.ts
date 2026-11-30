@@ -39,11 +39,7 @@ async function bumpRevision(jobId: string): Promise<LocalJob> {
   const job = await db.jobs.get(jobId);
   if (!job) throw new Error('Job not found');
   const revision = job.revision + 1;
-  await db.jobs.update(jobId, {
-    revision,
-    updatedAt: nowIso(),
-    syncState: job.workspaceId ? 'pending' : job.syncState,
-  });
+  await db.jobs.update(jobId, { revision, updatedAt: nowIso() });
   const reviewed = await db.packets.where('jobId').equals(jobId).filter((p) => p.status === 'reviewed').toArray();
   for (const p of reviewed) await db.packets.update(p.id, { status: 'superseded' });
   const open = await db.reviews.where('jobId').equals(jobId).filter((r) => r.status === 'submitted' || r.status === 'approved').toArray();

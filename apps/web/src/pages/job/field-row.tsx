@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { normalizeIdentifier, type Finding, type Requirement } from '@platepair/domain';
+import { findingMessage, normalizeIdentifier, type Finding, type Requirement } from '@platepair/domain';
 import { useWorkspace } from '../../app/layout';
 import { SeverityTag } from '../../components/ui';
 import type { LocalEvidence, LocalField } from '../../storage/db';
@@ -108,7 +108,7 @@ export function FieldRow({ requirement, field, evidence, findings, jobId, readOn
       {related.length > 0 && (
         <ul className="mt-2 space-y-1">
           {related.map((f) => (
-            <li key={f.id} className="flex flex-wrap items-center gap-2 text-sm"><SeverityTag severity={f.severity} /><span>{f.ruleId}</span></li>
+            <li key={f.id} className="flex flex-wrap items-center gap-2 text-sm"><SeverityTag severity={f.severity} /><span className="text-ink-2">{findingMessage(f)}</span></li>
           ))}
         </ul>
       )}
