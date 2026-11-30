@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+  --color-canvas: #f6f7f5;
+  --color-paper: #ffffff;
+  --color-ink: #142b2b;
+  --color-ink-2: #3d5352;
+  --color-ink-3: #5f716f;
+  --color-rule: #d9dedb;
+  --color-rule-strong: #b9c2be;
+  --color-teal: #14695d;
+  --color-teal-dark: #0e5249;
+  --color-teal-tint: #e3efec;
+  --color-amber: #9a5700;
+  --color-amber-tint: #fbf0de;
+  --color-red: #b42318;
+  --color-red-tint: #fbe9e7;
+}
+
+@layer base {
+  html { background: var(--color-canvas); color: var(--color-ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 15px; line-height: 1.55; }
+  :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; border-radius: 4px; }
+  button, [role="button"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0 1rem; border-radius: 6px; font-weight: 500; font-size: 15px; border: 1px solid transparent; transition: background-color 120ms, border-color 120ms; white-space: nowrap; }
+  .btn-primary { background: var(--color-teal); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--color-teal-dark); }
+  .btn-secondary { background: var(--color-paper); color: var(--color-ink); border-color: var(--color-rule-strong); }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--color-ink-3); }
+  .btn-danger { background: var(--color-red); color: #fff; }
+  .btn-ghost { background: transparent; color: var(--color-teal); padding: 0 0.5rem; }
+  .btn-ghost:hover:not(:disabled) { background: var(--color-teal-tint); }
+  .btn:disabled { opacity: 0.55; }
+  .btn-sm { min-height: 36px; padding: 0 0.75rem; font-size: 14px; }
+  .input { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border: 1px solid var(--color-rule-strong); border-radius: 6px; background: var(--color-paper); color: var(--color-ink); font-size: 15px; }
+  .input:focus { outline: 2px solid var(--color-teal); outline-offset: 0; border-color: var(--color-teal); }
+  .input[aria-invalid="true"] { border-color: var(--color-red); }
+  .label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 0.375rem; color: var(--color-ink); }
+  .hint { font-size: 13px; color: var(--color-ink-3); margin-top: 0.25rem; }
+  .panel { background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: 8px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-teal); }
+  .mono { font-family: var(--font-mono); letter-spacing: 0.01em; }
+  .tag { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 12px; font-weight: 500; padding: 0.125rem 0.5rem; border-radius: 4px; border: 1px solid currentColor; line-height: 1.5; white-space: nowrap; }
+  .link { color: var(--color-teal); text-decoration: underline; text-underline-offset: 3px; }
+}
