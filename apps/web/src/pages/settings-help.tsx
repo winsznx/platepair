@@ -11,7 +11,7 @@ import { listWorkspaces } from '../features/workspaces/workspace';
 import { browserSummary, prepareLocalModel } from '../inference/readiness';
 import { SOURCE_URL } from '../firebase/config';
 import { formatBytes } from '../lib/image';
-import { db } from '../storage/db';
+import { db, type InferenceRun } from '../storage/db';
 import { deleteJobLocal } from '../storage/repo';
 
 function BackToApp() {
@@ -86,6 +86,7 @@ export function DeviceSettingsPage() {
           ].map(([k, v]) => <div key={k} className="grid grid-cols-[10rem_1fr] gap-2 px-4 py-2.5"><dt className="text-ink-3">{k}</dt><dd>{v}</dd></div>)}
         </dl>
         <button className="btn btn-secondary" onClick={async () => setPersisted(navigator.storage?.persist ? await navigator.storage.persist() : false)}>Ask the browser to keep PlatePair data</button>
+        <RunExport />
         <section className="panel p-4 text-sm">
           <h2 className="text-base font-semibold">Set up local AI in Chrome</h2>
           <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-ink-2">
@@ -98,6 +99,30 @@ export function DeviceSettingsPage() {
         </section>
       </div>
     </SettingsFrame>
+  );
+}
+
+function RunExport() {
+  const { user } = useAuth();
+  const runs = useLiveQuery(() => (user ? db.runs.where('accountScope').equals(user.uid).toArray() : Promise.resolve([] as InferenceRun[])), [user?.uid]);
+  if (!user || !runs) return null;
+  const exportCsv = () => {
+    const header = ['startedAt', 'platform', 'browser', 'sdkVersion', 'requestedMode', 'source', 'outcome', 'errorCode', 'durationMs', 'inputBytes', 'online', 'promptVersion'];
+    const rows = runs.map((r) => [r.startedAt, r.platform, browserSummary(), r.sdkVersion, r.requestedMode, r.source ?? '', r.outcome, r.errorCode ?? '', r.completedMs ?? '', r.inputBytes, r.online, r.promptVersion]);
+    const csv = [header, ...rows].map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'platepair-reading-runs.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+  return (
+    <section className="panel p-4 text-sm">
+      <h2 className="text-base font-semibold">Reading runs on this device</h2>
+      <p className="mt-1 text-ink-2">{runs.length} recorded. Each record has the requested mode, the SDK-reported source, outcome and duration. No image, text or identifier is stored in these records.</p>
+      <button className="btn btn-secondary btn-sm mt-3" disabled={runs.length === 0} onClick={exportCsv}>Export runs as CSV</button>
+    </section>
   );
 }
 
