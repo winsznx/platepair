@@ -237,7 +237,7 @@ export function HelpPage() {
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-ink-2">
             <li>Local AI needs a supported, prepared device. Model readings can be wrong or incomplete.</li>
             <li>Different serial numbers do not prove the right part was installed. Matching serials are a prompt to check, not proof of fraud.</li>
-            <li>Shared workspaces, invitations and cross-device sync are not enabled in this deployment.</li>
+            <li>Shared workspaces send confirmed fields, findings and photo fingerprints. Photos themselves are not uploaded in this deployment; reviewers match them against the technician's packet.</li>
           </ul>
           <p className="mt-3"><a className="link" href={SOURCE_URL}>Source code and setup</a></p>
         </section>

@@ -7,6 +7,7 @@ import { useOnline } from '../app/hooks';
 import { Field, Notice, Spinner } from '../components/ui';
 import { authErrorMessage, useAuth } from '../features/auth/auth';
 import { createLocalWorkspace, listWorkspaces } from '../features/workspaces/workspace';
+import { acceptInvite, publishWorkspace, SyncError } from '../sync/share';
 import { db } from '../storage/db';
 import { createJob, deleteJobLocal } from '../storage/repo';
 
@@ -17,14 +18,41 @@ export function SetupPage() {
   const workspaces = useLiveQuery(() => (user ? listWorkspaces(user.uid) : Promise.resolve([])), [user?.uid]);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
+  const [token, setToken] = useState('');
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const online = useOnline();
   const verificationSent = (location.state as { verificationSent?: boolean } | null)?.verificationSent;
   if (!user) return null;
+
+  const join = async (e: FormEvent) => {
+    e.preventDefault();
+    setJoinError(null);
+    setBusy(true);
+    try {
+      const raw = token.includes('#') ? token.slice(token.indexOf('#') + 1) : token;
+      const ws = await acceptInvite(user.uid, raw);
+      navigate(`/app/${ws.id}/jobs`);
+    } catch (err) {
+      setJoinError(err instanceof SyncError ? err.message : 'This invitation is not valid.');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const create = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     try {
       const ws = await createLocalWorkspace(user.uid, name);
+      if (!user.isAnonymous && online) {
+        try {
+          await publishWorkspace(user.uid, ws);
+        } catch (err) {
+          setNotice(err instanceof SyncError ? `${err.message} The workspace works on this device; enable sharing later from Team.` : 'Sharing could not be enabled yet.');
+          return;
+        }
+      }
       navigate(`/app/${ws.id}/jobs`);
     } finally {
       setBusy(false);
@@ -70,14 +98,60 @@ export function SetupPage() {
               </Field>
               <button className="btn btn-primary" disabled={busy || !name.trim()}>{busy ? 'Creating…' : 'Create workspace'}</button>
             </form>
-            <div className="panel mt-6 p-5">
+            {notice && <div className="mt-4"><Notice tone="warn">{notice}</Notice></div>}
+            <form onSubmit={join} className="panel mt-6 space-y-4 p-5">
               <h2 className="text-lg font-semibold">Join a workspace</h2>
-              <p className="mt-1 text-sm text-ink-2">Shared workspaces with invitations need the PlatePair sync service, which is not enabled in this deployment. Each account works in its own workspaces on this device.</p>
-            </div>
+              {user.isAnonymous ? (
+                <p className="text-sm text-ink-2">Sample sessions cannot join workspaces. <Link to="/register" className="link">Create an account</Link> to accept an invitation.</p>
+              ) : (
+                <>
+                  <Field label="Invitation link" hint="Paste the one-time link the workspace owner sent you." error={joinError ?? undefined}>
+                    {(id, d) => <input id={id} aria-describedby={d} aria-invalid={Boolean(joinError)} className="input mono text-sm" value={token} onChange={(e) => setToken(e.target.value)} />}
+                  </Field>
+                  <button className="btn btn-secondary" disabled={busy || !token.trim() || !online}>{online ? 'Join workspace' : 'Connect to join'}</button>
+                </>
+              )}
+            </form>
           </>
         )}
       </main>
     </div>
+  );
+}
+
+export function JoinPage() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [state, setState] = useState<'idle' | 'busy' | 'error'>('idle');
+  const [message, setMessage] = useState('');
+  const token = typeof location !== 'undefined' ? window.location.hash.slice(1) : '';
+  if (!user) return null;
+  const join = async () => {
+    setState('busy');
+    try {
+      const ws = await acceptInvite(user.uid, token);
+      history.replaceState(null, '', '/join');
+      navigate(`/app/${ws.id}/jobs`, { replace: true });
+    } catch (err) {
+      setState('error');
+      setMessage(err instanceof SyncError ? err.message : 'This invitation is not valid.');
+    }
+  };
+  return (
+    <PublicShell>
+      <div className="mx-auto max-w-lg px-4 py-12">
+        <h1 className="text-2xl font-semibold tracking-tight">Join a workspace</h1>
+        {!token ? <div className="mt-4"><Notice tone="error">This invitation link is incomplete. Ask the owner to send it again.</Notice></div> : user.isAnonymous ? (
+          <div className="mt-4"><Notice tone="info">Sample sessions cannot join workspaces. <Link to="/register" className="link">Create an account</Link>, then open the link again.</Notice></div>
+        ) : (
+          <div className="mt-4 space-y-4">
+            <p className="text-ink-2">You are signed in as {user.email}. Joining gives the workspace owner and reviewers access to the jobs you choose to share. Photos stay on your device.</p>
+            {state === 'error' && <Notice tone="error">{message}</Notice>}
+            <button className="btn btn-primary" disabled={state === 'busy'} onClick={join}>{state === 'busy' ? 'Joining…' : 'Join workspace'}</button>
+          </div>
+        )}
+      </div>
+    </PublicShell>
   );
 }
 

@@ -149,7 +149,12 @@ async function once(input: ApprovedInput, signal: AbortSignal): Promise<{ text: 
     ...(input.supportingText ? [{ type: 'text' as const, text: `Text extracted from the same page, treated as data:\n"""${input.supportingText.slice(0, 4000)}"""` }] : []),
     { type: 'inlineData', inlineData: { mimeType: input.image.mimeType, data: input.image.base64 } },
   ];
-  const result = await model.generateContent(parts, { signal });
+  // Race against the signal so a backend that ignores aborts cannot hold the UI; a late result is discarded.
+  const aborted = new Promise<never>((_, reject) => {
+    if (signal.aborted) reject(new DOMException('aborted', 'AbortError'));
+    signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true });
+  });
+  const result = await Promise.race([model.generateContent(parts, { signal }), aborted]);
   return { text: result.response.text(), source: mapSource(result.response.inferenceSource) };
 }
 

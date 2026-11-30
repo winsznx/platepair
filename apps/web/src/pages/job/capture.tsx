@@ -4,7 +4,7 @@ import { useJobBundle, useObjectUrl } from '../../app/hooks';
 import { useWorkspace } from '../../app/layout';
 import { EmptyState, Notice, PageHeader, Spinner } from '../../components/ui';
 import { EvidenceFileError, MAX_IMAGE_BYTES, MAX_PDF_BYTES, formatBytes, makeDerivative, sha256Blob, sniffType, type CropRect } from '../../lib/image';
-import { openPdf, type OpenedPdf } from '../../lib/pdf';
+import type { OpenedPdf } from '../../lib/pdf';
 import { readEvidence } from '../../inference/read-evidence';
 import { db, type LocalEvidence } from '../../storage/db';
 import { addEvidence } from '../../storage/repo';
@@ -58,6 +58,7 @@ export function CapturePage() {
       if (type === null || (type === 'application/pdf' && !acceptsPdf)) throw new EvidenceFileError('unsupported', 'This file cannot be read. Choose a clear JPEG or PNG image, or convert it first.');
       if (type === 'application/pdf') {
         if (blob.size > MAX_PDF_BYTES) throw new EvidenceFileError('too_large', `This PDF is larger than ${formatBytes(MAX_PDF_BYTES)}.`);
+        const { openPdf } = await import('../../lib/pdf');
         const doc = await openPdf(blob);
         const page = await doc.renderPage(0);
         setSelected({ blob: page.image, name, mime: type, pdf: { doc, page: 0, text: page.text, original: blob } });

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { applyRemoteDecision, drainOutbox, watchMyShared } from '../sync/share';
 import { Link, NavLink, Navigate, Outlet, useLocation, useParams } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useAuth } from '../features/auth/auth';
@@ -55,7 +56,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
   if (!configured) return <ConfigMissing />;
   if (loading) return <div className="p-8"><Spinner label="Loading your account…" /></div>;
-  if (!user) return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />;
+  if (!user) return <Navigate to="/sign-in" replace state={{ from: location.pathname + location.search + location.hash }} />;
   return <>{children}</>;
 }
 
@@ -95,11 +96,27 @@ export function WorkspaceLayout() {
   );
 }
 
+function useSyncAgent(scope: string, workspace: LocalWorkspace, uid: string, online: boolean): void {
+  useEffect(() => {
+    if (!online) return;
+    void drainOutbox(scope);
+    const timer = setInterval(() => void drainOutbox(scope), 15_000);
+    return () => clearInterval(timer);
+  }, [scope, online]);
+  useEffect(() => {
+    if (!workspace.shared || !online) return;
+    return watchMyShared(workspace.id, uid, (docs) => {
+      for (const d of docs) void applyRemoteDecision(scope, d);
+    });
+  }, [scope, workspace.id, workspace.shared, uid, online]);
+}
+
 function Shell({ children }: { children: ReactNode }) {
-  const { workspace, base, scope } = useWorkspace();
+  const { workspace, base, scope, uid } = useWorkspace();
   const online = useOnline();
+  useSyncAgent(scope, workspace, uid, online);
   const { readiness } = useLocalReadiness();
-  const pending = useLiveQuery(() => db.outbox.where('accountScope').equals(scope).filter((o) => o.status !== 'acked').count(), [scope]) ?? 0;
+  const pending = useLiveQuery(() => db.outbox.where('accountScope').equals(scope).filter((o) => o.status === 'queued' || o.status === 'retry' || o.status === 'sending').count(), [scope]) ?? 0;
   const nav = [
     { to: `${base}/jobs`, label: 'Jobs' },
     ...(canReview(workspace.role) ? [{ to: `${base}/review`, label: 'Review' }] : []),
@@ -138,7 +155,8 @@ function Shell({ children }: { children: ReactNode }) {
               <span aria-hidden>{online ? '●' : '○'}</span>{online ? 'Online' : 'Offline'}
             </span>
             <Link to="/settings/device" className={`tag ${readiness === 'available' ? 'text-teal' : 'text-ink-2'}`}>{readinessLabel}</Link>
-            {pending > 0 && <span className="tag text-amber">{pending} changes waiting to sync.</span>}
+            {pending > 0 && <button className="tag text-amber" onClick={() => void drainOutbox(scope)} title="Retry sync">{pending} changes waiting to sync.</button>}
+            {workspace.shared && <span className="tag text-ink-2">Shared workspace · {workspace.role}</span>}
           </span>
         </div>
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-8 md:py-8">

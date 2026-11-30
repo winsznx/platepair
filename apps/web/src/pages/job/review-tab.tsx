@@ -4,11 +4,16 @@ import type { JobBundle } from '../../app/hooks';
 import { useWorkspace } from '../../app/layout';
 import { Dialog, Field, Notice, formatDateTime, shortHash } from '../../components/ui';
 import { buildSnapshot, hashSnapshot } from '../../lib/snapshot';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { db, newId, nowIso, type LocalReview } from '../../storage/db';
+import { canCapture } from '../../features/workspaces/workspace';
+import { buildProjection, drainOutbox, queueShare } from '../../sync/share';
 import { EvidenceThumb } from './evidence-slot';
 
 export function ReviewTab({ bundle, reviews, canReview }: { bundle: JobBundle; reviews: LocalReview[]; canReview: boolean }) {
-  const { uid, scope } = useWorkspace();
+  const { uid, scope, workspace } = useWorkspace();
+  const [shareOpen, setShareOpen] = useState<null | boolean>(null);
+  const lastOp = useLiveQuery(() => db.outbox.where('jobId').equals(bundle.job.id).reverse().sortBy('createdAtLocal').then((o) => o[0]), [bundle.job.id]);
   const { job, profile, evidence, fields, result } = bundle;
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [comments, setComments] = useState('');
@@ -81,11 +86,31 @@ export function ReviewTab({ bundle, reviews, canReview }: { bundle: JobBundle; r
               ? 'All checks pass. The reviewer sees exactly this revision.'
               : `${result.openBlocking + result.openReview} issues are still open. You can still send it so the reviewer can return specific corrections.`}
           </p>
-          <p className="mt-1 text-sm text-ink-3">Shared office review needs the PlatePair sync service, which is not enabled in this deployment. Review happens on this device by a workspace owner or reviewer.</p>
+          <p className="mt-1 text-sm text-ink-3">{workspace.shared ? 'This sends the revision for review on this device. To use an office reviewer on another device, use Share with the office below.' : 'Review happens on this device by the workspace owner. Turn on sharing in Team to use an office reviewer.'}</p>
           <div className="mt-3 flex gap-2">
             <button className="btn btn-primary" onClick={() => setConfirmSubmit(true)}>Send for review</button>
           </div>
         </div>
+      )}
+
+      {workspace.shared && canCapture(workspace.role) && (
+        <section className="panel p-4" aria-labelledby="share-heading">
+          <h2 id="share-heading" className="font-semibold">Share with the office</h2>
+          <p className="mt-1 text-sm text-ink-2">Send the confirmed, non-restricted fields, findings and photo fingerprints of revision {job.revision} to your workspace. Photos and restricted customer details stay on this device.</p>
+          <p className="mt-1 text-sm text-ink-3">
+            {job.syncState === 'synced' && job.sharedRevision === job.revision ? `Revision ${job.revision} is shared.` :
+              job.syncState === 'pending' ? 'Waiting to send. It sends automatically when you are online.' :
+              job.syncState === 'conflict' ? 'This job changed on another device. Compare revisions before continuing.' :
+              job.syncState === 'failed' ? 'Sharing could not complete. The local copy is safe.' :
+              job.sharedRevision ? `Revision ${job.sharedRevision} was shared earlier. The current revision is ${job.revision}.` : 'Not shared yet.'}
+            {lastOp?.lastError && job.syncState !== 'synced' ? ` ${lastOp.lastError}` : ''}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button className="btn btn-primary" onClick={() => setShareOpen(true)}>Send for office review</button>
+            <button className="btn btn-secondary" onClick={() => setShareOpen(false)}>Share without review</button>
+            {(job.syncState === 'pending' || job.syncState === 'failed') && <button className="btn btn-ghost" onClick={() => void drainOutbox(scope)}>Retry sync</button>}
+          </div>
+        </section>
       )}
 
       {current && canReview && (
@@ -164,6 +189,30 @@ export function ReviewTab({ bundle, reviews, canReview }: { bundle: JobBundle; r
         </section>
       )}
 
+      {shareOpen !== null && (() => {
+        const { projection, omittedRestricted } = buildProjection(job, profile, evidence, fields, result, shareOpen);
+        return (
+          <Dialog
+            open
+            title="Share with this workspace?"
+            onClose={() => setShareOpen(null)}
+            actions={
+              <>
+                <button className="btn btn-secondary" onClick={() => setShareOpen(null)}>Keep on device</button>
+                <button className="btn btn-primary" onClick={async () => { await queueShare(scope, workspace.id, job, projection); setShareOpen(null); void drainOutbox(scope); }}>Share selected items</button>
+              </>
+            }
+          >
+            <p>Share the selected evidence and confirmed fields with this workspace? This is separate from cloud AI permission.</p>
+            <ul className="mt-3 max-h-48 list-disc overflow-auto pl-5 text-sm">
+              {Object.values(projection.fields).map((f) => <li key={f.label}>{f.label}: <span className="mono">{f.notApplicable ? 'n/a' : f.value}</span></li>)}
+              <li>{projection.evidence.length} photo fingerprints (SHA-256 only, no images)</li>
+              <li>{projection.findings.length} check results</li>
+            </ul>
+            {omittedRestricted.length > 0 && <p className="mt-2 text-sm">Not shared (restricted): {omittedRestricted.map((k) => profile.requirements.find((r) => r.key === k)?.label ?? k).join(', ')}.</p>}
+          </Dialog>
+        );
+      })()}
       <Dialog
         open={confirmSubmit}
         title="Send for review"

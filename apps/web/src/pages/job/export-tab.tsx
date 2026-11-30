@@ -3,9 +3,14 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import type { JobBundle } from '../../app/hooks';
 import { useWorkspace } from '../../app/layout';
 import { Notice, Spinner, formatDateTime, shortHash } from '../../components/ui';
-import { buildPacket, download, type Packet } from '../../lib/packet';
+import type { Packet } from '../../lib/packet';
 import { db, newId, nowIso, type LocalReview } from '../../storage/db';
 import { getBlob } from '../../storage/repo';
+
+async function saveFile(blob: Blob, name: string): Promise<void> {
+  const { download } = await import('../../lib/packet');
+  download(blob, name);
+}
 
 export function ExportTab({ bundle, reviews }: { bundle: JobBundle; reviews: LocalReview[] }) {
   const { scope, uid } = useWorkspace();
@@ -26,6 +31,7 @@ export function ExportTab({ bundle, reviews }: { bundle: JobBundle; reviews: Loc
     setPacket(null);
     try {
       const generatedAt = nowIso();
+      const { buildPacket } = await import('../../lib/packet');
       const p = await buildPacket({ job, profile, evidence, fields, result, review: approved, includeRestricted, excludedEvidenceIds: excluded, loadBlob: getBlob, generatedAt });
       await db.transaction('rw', [db.packets, db.activity], async () => {
         await db.packets.add({
@@ -89,9 +95,9 @@ export function ExportTab({ bundle, reviews }: { bundle: JobBundle; reviews: Loc
             <p className="font-medium">{packet.status === 'REVIEWED' ? 'Reviewed packet generated.' : 'Draft packet generated.'}</p>
             <p className="text-sm text-ink-3">Snapshot <span className="mono">{shortHash(packet.snapshotHash)}</span> · manifest <span className="mono">{shortHash(packet.manifestHash)}</span>{packet.omitted.length > 0 ? ` · ${packet.omitted.length} items omitted` : ''}</p>
             <div className="flex flex-wrap gap-2">
-              <button className="btn btn-primary btn-sm" onClick={() => download(packet.pdf, `${base}.pdf`)}>Download PDF</button>
-              <button className="btn btn-secondary btn-sm" onClick={() => download(packet.zip, `${base}.zip`)}>Download ZIP</button>
-              <button className="btn btn-secondary btn-sm" onClick={() => download(packet.json, `${base}.json`)}>Download JSON</button>
+              <button className="btn btn-primary btn-sm" onClick={() => void saveFile(packet.pdf, `${base}.pdf`)}>Download PDF</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => void saveFile(packet.zip, `${base}.zip`)}>Download ZIP</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => void saveFile(packet.json, `${base}.json`)}>Download JSON</button>
             </div>
           </div>
         )}
