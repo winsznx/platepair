@@ -135,10 +135,10 @@ class JobDetailViewModel(
 
     fun keepOnDevice() = _ui.update { it.copy(consent = null) }
 
-    fun confirmField(key: String, value: String) {
+    fun confirmField(key: String, value: String, source: String) {
         val clean = cleanText(value, MAX_FIELD_LENGTH)
         if (clean.isEmpty()) return
-        viewModelScope.launch { repository.confirmField(jobId, key, clean, actor()) }
+        viewModelScope.launch { repository.confirmField(jobId, key, clean, actor(), source) }
     }
 
     fun clearField(key: String) {

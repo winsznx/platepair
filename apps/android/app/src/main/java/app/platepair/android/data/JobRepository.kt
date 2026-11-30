@@ -16,6 +16,9 @@ import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 import java.util.UUID
 
+const val SOURCE_CANDIDATE = "candidate"
+const val SOURCE_MANUAL = "manual"
+
 class JobRepository(
     private val db: PlatePairDatabase,
     private val ingest: ImageIngest,
@@ -166,9 +169,9 @@ class JobRepository(
         }
     }
 
-    suspend fun confirmField(jobId: String, key: String, value: String, confirmedBy: String) {
+    suspend fun confirmField(jobId: String, key: String, value: String, confirmedBy: String, source: String) {
         db.withTransaction {
-            dao.upsertField(FieldEntity(jobId, key, value.trim(), confirmedBy, clock(), notApplicable = false))
+            dao.upsertField(FieldEntity(jobId, key, value.trim(), confirmedBy, clock(), notApplicable = false, confirmationSource = source))
             dao.bumpRevision(jobId, clock())
         }
     }
@@ -182,7 +185,7 @@ class JobRepository(
 
     suspend fun markNotApplicable(jobId: String, key: String, confirmedBy: String) {
         db.withTransaction {
-            dao.upsertField(FieldEntity(jobId, key, null, confirmedBy, clock(), notApplicable = true))
+            dao.upsertField(FieldEntity(jobId, key, null, confirmedBy, clock(), notApplicable = true, confirmationSource = SOURCE_MANUAL))
             dao.bumpRevision(jobId, clock())
         }
     }

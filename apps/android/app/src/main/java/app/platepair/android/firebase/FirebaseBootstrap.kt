@@ -8,6 +8,9 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.appcheck.appCheck
 import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore
+import com.google.firebase.firestore.firestoreSettings
+import com.google.firebase.firestore.memoryCacheSettings
 import kotlinx.coroutines.tasks.await
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -48,6 +51,8 @@ object FirebaseBootstrap {
                 .build()
             if (FirebaseApp.getApps(context).isEmpty()) FirebaseApp.initializeApp(context, options)
             Firebase.appCheck.installAppCheckProviderFactory(appCheckProviderFactory())
+            // Shared projections are small and already stored in Room; keep no Firestore cache on disk.
+            Firebase.firestore.firestoreSettings = firestoreSettings { setLocalCacheSettings(memoryCacheSettings {}) }
             FirebaseState.Ready(APP_CHECK_PROVIDER_NAME)
         } catch (e: IllegalArgumentException) {
             Log.e(TAG, "Firebase options rejected", e)
@@ -58,7 +63,7 @@ object FirebaseBootstrap {
         }
     }
 
-    /** Anonymous identity used to attribute confirmations. Returns null when sign-in is unavailable. */
+    /** Current account, or a new anonymous session used to attribute confirmations. Null when sign-in is unavailable. */
     suspend fun signInAnonymously(): String? = try {
         Firebase.auth.currentUser?.uid ?: Firebase.auth.signInAnonymously().await().user?.uid
     } catch (e: CancellationException) {

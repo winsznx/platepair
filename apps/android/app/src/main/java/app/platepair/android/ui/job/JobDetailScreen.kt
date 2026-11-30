@@ -53,6 +53,8 @@ import app.platepair.android.ai.displayLabel
 import app.platepair.android.data.EvidenceEntity
 import app.platepair.android.data.JobSnapshot
 import app.platepair.android.data.RunEntity
+import app.platepair.android.data.SOURCE_CANDIDATE
+import app.platepair.android.data.SOURCE_MANUAL
 import app.platepair.android.ui.appContainer
 import app.platepair.android.ui.common.PlatePairTopBar
 import app.platepair.android.ui.common.SectionCard
@@ -82,6 +84,9 @@ import java.util.UUID
 fun JobDetailScreen(jobId: String, onBack: () -> Unit, onExport: () -> Unit, onNewJob: () -> Unit) {
     val container = appContainer()
     val vm = containerViewModel(key = jobId) { JobDetailViewModel(jobId, it.repository, it.extraction, it::actorId) }
+    val shareVm = containerViewModel(key = "share-$jobId") { ShareViewModel(jobId, it.account, it.syncRepository, it::scheduleShare) }
+    val shareState by shareVm.state.collectAsStateWithLifecycle()
+    val sharePrompt by shareVm.prompt.collectAsStateWithLifecycle()
     val snapshot by vm.snapshot.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -151,6 +156,15 @@ fun JobDetailScreen(jobId: String, onBack: () -> Unit, onExport: () -> Unit, onN
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { Summary(s) }
+            item { OfficeDecisionBanner(s, shareState.officeReviews) }
+            item {
+                ShareCard(
+                    snapshot = s,
+                    state = shareState,
+                    onShare = { workspace, submit -> shareVm.open(s, workspace, submit) },
+                    onRetry = shareVm::retry,
+                )
+            }
             if (!vm.aiAvailable) {
                 item {
                     SectionCard(Modifier.fillMaxWidth()) {
@@ -199,11 +213,11 @@ fun JobDetailScreen(jobId: String, onBack: () -> Unit, onExport: () -> Unit, onN
                 FieldRow(
                     requirement = req,
                     snapshot = s,
-                    onUseCandidate = { value -> vm.confirmField(req.key, value) },
+                    onUseCandidate = { value -> vm.confirmField(req.key, value, SOURCE_CANDIDATE) },
                     onEdit = { editing = req.key },
                     onClear = { vm.clearField(req.key) },
                     onNotApplicable = { vm.markNotApplicable(req.key) },
-                    onAttest = { vm.confirmField(req.key, "yes") },
+                    onAttest = { vm.confirmField(req.key, "yes", SOURCE_MANUAL) },
                 )
             }
         }
@@ -216,7 +230,7 @@ fun JobDetailScreen(jobId: String, onBack: () -> Unit, onExport: () -> Unit, onN
                     initial = s.fields.find { it.key == key }?.confirmedValue.orEmpty(),
                     onDismiss = { editing = null },
                     onSave = { value ->
-                        vm.confirmField(key, value)
+                        vm.confirmField(key, value, SOURCE_MANUAL)
                         editing = null
                     },
                 )
@@ -238,6 +252,14 @@ fun JobDetailScreen(jobId: String, onBack: () -> Unit, onExport: () -> Unit, onN
             } else {
                 resolving = null
             }
+        }
+        sharePrompt?.let { prompt ->
+            ShareConsentDialog(
+                prompt = prompt,
+                labelFor = { key -> s.profile.requirements.find { it.key == key }?.label ?: key },
+                onShare = shareVm::confirm,
+                onKeepOnDevice = shareVm::dismiss,
+            )
         }
         ui.consent?.let { prompt ->
             CloudConsentDialog(prompt = prompt, onAllow = { vm.allowCloud(prompt) }, onKeepOnDevice = vm::keepOnDevice)

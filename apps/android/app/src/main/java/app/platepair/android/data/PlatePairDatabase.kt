@@ -14,15 +14,20 @@ import androidx.room.RoomDatabase
         ObservationEntity::class,
         ConsentEntity::class,
         ResolutionEntity::class,
+        WorkspaceEntity::class,
+        OutboxEntity::class,
+        OfficeReviewEntity::class,
     ],
-    version = 1,
-    exportSchema = false,
+    version = 2,
+    exportSchema = true,
 )
 abstract class PlatePairDatabase : RoomDatabase() {
     abstract fun dao(): PlatePairDao
 
     companion object {
         fun create(context: Context): PlatePairDatabase =
-            Room.databaseBuilder(context, PlatePairDatabase::class.java, "platepair.db").build()
+            Room.databaseBuilder(context, PlatePairDatabase::class.java, "platepair.db")
+                .addMigrations(MIGRATION_1_2)
+                .build()
     }
 }

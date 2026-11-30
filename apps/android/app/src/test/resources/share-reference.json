@@ -1,0 +1,134 @@
+{
+ "vector": {
+  "job": {
+   "id": "7d3f0a52-1c2b-4c55-9b1e-2f3a4b5c6d7e",
+   "jobReference": "WO-2291",
+   "revision": 7
+  },
+  "profileId": "arrco-distributor-compressor@1",
+  "today": "2026-11-30",
+  "evidence": [
+   {
+    "id": "f0e1d2c3-0000-4000-8000-000000000002",
+    "requirementId": "replacement.plate_photo",
+    "role": "replacement",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "derivativeHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "status": "active"
+   },
+   {
+    "id": "a0e1d2c3-0000-4000-8000-000000000001",
+    "requirementId": "failed.plate_photo",
+    "role": "failed",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "derivativeHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "status": "active"
+   },
+   {
+    "id": "00e1d2c3-0000-4000-8000-000000000003",
+    "requirementId": "failed.plate_photo",
+    "role": "failed",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "derivativeHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "status": "superseded"
+   }
+  ],
+  "fields": [
+   {
+    "key": "replacement.serial_number",
+    "confirmedValue": "17B0099",
+    "notApplicable": false,
+    "confirmationSource": "candidate",
+    "confirmedAt": "2026-11-30T10:00:00.000Z"
+   },
+   {
+    "key": "replacement_status",
+    "confirmedValue": "replacement_needed",
+    "notApplicable": false,
+    "confirmationSource": "manual",
+    "confirmedAt": "2026-11-30T10:01:00.250Z"
+   },
+   {
+    "key": "applicant_role",
+    "confirmedValue": "preparing_for_distributor",
+    "notApplicable": false,
+    "confirmationSource": "manual",
+    "confirmedAt": "2026-11-30T10:02:00.000Z"
+   },
+   {
+    "key": "shipping_name",
+    "confirmedValue": "Restricted Person",
+    "notApplicable": false,
+    "confirmationSource": "manual",
+    "confirmedAt": "2026-11-30T10:03:00.000Z"
+   },
+   {
+    "key": "symptoms",
+    "confirmedValue": null,
+    "notApplicable": true,
+    "confirmationSource": "manual",
+    "confirmedAt": "2026-11-30T10:04:00.000Z"
+   },
+   {
+    "key": "failed.serial_number",
+    "confirmedValue": "17A0042",
+    "notApplicable": false,
+    "confirmationSource": "candidate",
+    "confirmedAt": "2026-11-30T09:59:00.000Z"
+   },
+   {
+    "key": "install_date",
+    "confirmedValue": null,
+    "notApplicable": false,
+    "confirmationSource": null,
+    "confirmedAt": null
+   }
+  ]
+ },
+ "snapshotHash": "e2e8c308e7137c41feb81617387de2eab76b37a40f4ace055e97625784f34611",
+ "findingIds": [
+  "b126215e0c9cd0350bdf39e8",
+  "e78dab2557ee234682ff9a7e",
+  "1bf272fbfce888771617631e",
+  "f811998e0cd3df3a005f64d0",
+  "3912befed9235b242a20b364",
+  "34cdb78062acb05555b5a246",
+  "d5f81d437e91ccad5a56bdd5",
+  "e8d5c496476d62ab0478b319",
+  "8970ff12d1fd148153462800",
+  "44927e8705df086686648417",
+  "c63351f38da8b64998c346f8",
+  "b87f80d89cf39efc55648e33",
+  "8e4f3f0d6976169e9e11061a",
+  "2b463a947f8fd3b51819ef29",
+  "521260496e0814aa4c691549",
+  "e7af391492590ab63ed40f81"
+ ],
+ "collation": [
+  "00e1d2c3",
+  "0a",
+  "1a2b",
+  "a",
+  "a_b",
+  "a-b",
+  "a.b",
+  "a0e1d2c3",
+  "a1",
+  "ab",
+  "aB",
+  "Ab",
+  "applicant_role",
+  "arrco.capacitor_top",
+  "arrco.contactor_capacitor",
+  "attest.repair_completed",
+  "b",
+  "e332cca45375953d113c2bf1",
+  "f0e1d2c3",
+  "failed_part_count",
+  "failed.part_number",
+  "failed.serial_number",
+  "replacement_status",
+  "replacement.model_number",
+  "replacement.serial_number"
+ ]
+}

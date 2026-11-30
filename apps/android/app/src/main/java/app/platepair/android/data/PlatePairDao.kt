@@ -83,4 +83,47 @@ interface PlatePairDao {
 
     @Upsert
     suspend fun upsertResolution(resolution: ResolutionEntity)
+
+    @Query("SELECT * FROM workspaces WHERE accountUid = :accountUid ORDER BY joinedAt")
+    fun observeWorkspaces(accountUid: String): Flow<List<WorkspaceEntity>>
+
+    @Upsert
+    suspend fun upsertWorkspace(workspace: WorkspaceEntity)
+
+    @Query("SELECT * FROM outbox WHERE jobId = :jobId ORDER BY createdAt DESC LIMIT 1")
+    fun observeLatestOp(jobId: String): Flow<OutboxEntity?>
+
+    /** 'sending' is included: the worker runs one at a time, so a 'sending' row at start was interrupted. */
+    @Query("SELECT * FROM outbox WHERE accountUid = :accountUid AND status IN ('queued', 'retry', 'sending') ORDER BY createdAt")
+    suspend fun sendableOps(accountUid: String): List<OutboxEntity>
+
+    @Query("SELECT COUNT(*) FROM outbox WHERE status IN ('queued', 'retry')")
+    suspend fun sendableCount(): Int
+
+    @Query("UPDATE outbox SET status = :replacedStatus, lastError = :reason WHERE jobId = :jobId AND status IN ('queued', 'retry')")
+    suspend fun supersedePendingOps(jobId: String, replacedStatus: String, reason: String)
+
+    @Insert
+    suspend fun insertOp(op: OutboxEntity)
+
+    @Query("UPDATE outbox SET status = :status, attempts = :attempts, lastError = :lastError WHERE opId = :opId")
+    suspend fun updateOp(opId: String, status: String, attempts: Int, lastError: String?)
+
+    @Query("UPDATE jobs SET syncState = :syncState WHERE id = :jobId")
+    suspend fun setSyncState(jobId: String, syncState: String)
+
+    @Query("UPDATE jobs SET syncState = :syncState, sharedRevision = :sharedRevision, sharedWorkspaceId = :workspaceId WHERE id = :jobId")
+    suspend fun markShared(jobId: String, syncState: String, sharedRevision: Int, workspaceId: String)
+
+    @Query("SELECT * FROM office_reviews WHERE jobId = :jobId ORDER BY appliedAt DESC")
+    fun observeOfficeReviews(jobId: String): Flow<List<OfficeReviewEntity>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM office_reviews WHERE id = :id)")
+    suspend fun officeReviewExists(id: String): Boolean
+
+    @Insert
+    suspend fun insertOfficeReview(review: OfficeReviewEntity)
+
+    @Query("UPDATE jobs SET reviewedRevision = :revision, updatedAt = :now WHERE id = :jobId AND revision = :revision")
+    suspend fun markReviewedAt(jobId: String, revision: Int, now: Long)
 }

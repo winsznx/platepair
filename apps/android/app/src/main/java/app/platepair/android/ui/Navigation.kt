@@ -13,6 +13,8 @@ import app.platepair.android.ui.jobs.JobsScreen
 import app.platepair.android.ui.newjob.NewJobScreen
 import app.platepair.android.ui.settings.FirebaseNoticeScreen
 import app.platepair.android.ui.settings.DeviceSettingsScreen
+import app.platepair.android.ui.team.AccountScreen
+import app.platepair.android.ui.team.TeamScreen
 
 private object Routes {
     const val NOTICE = "notice"
@@ -21,6 +23,9 @@ private object Routes {
     const val JOB = "jobs/{jobId}"
     const val EXPORT = "jobs/{jobId}/export"
     const val SETTINGS = "settings"
+    const val TEAM = "team"
+    const val SIGN_IN = "account/sign-in"
+    const val REGISTER = "account/register"
 
     fun job(id: String) = "jobs/$id"
     fun export(id: String) = "jobs/$id/export"
@@ -45,6 +50,7 @@ fun PlatePairNavHost() {
                 onCreateJob = { nav.navigate(Routes.NEW_JOB) },
                 onOpenJob = { nav.navigate(Routes.job(it)) },
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                onOpenTeam = { nav.navigate(Routes.TEAM) },
             )
         }
         composable(Routes.NEW_JOB) {
@@ -67,6 +73,19 @@ fun PlatePairNavHost() {
         }
         composable(Routes.SETTINGS) {
             DeviceSettingsScreen(onBack = { nav.popBackStack() })
+        }
+        composable(Routes.TEAM) {
+            TeamScreen(
+                onBack = { nav.popBackStack() },
+                onSignIn = { nav.navigate(Routes.SIGN_IN) },
+                onRegister = { nav.navigate(Routes.REGISTER) },
+            )
+        }
+        composable(Routes.SIGN_IN) {
+            AccountScreen(register = false, onBack = { nav.popBackStack() }, onDone = { nav.popBackStack() })
+        }
+        composable(Routes.REGISTER) {
+            AccountScreen(register = true, onBack = { nav.popBackStack() }, onDone = { nav.popBackStack() })
         }
     }
 }

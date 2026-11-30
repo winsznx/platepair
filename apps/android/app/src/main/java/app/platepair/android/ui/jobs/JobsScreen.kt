@@ -59,13 +59,14 @@ class JobsViewModel(repository: JobRepository) : ViewModel() {
 }
 
 @Composable
-fun JobsScreen(onCreateJob: () -> Unit, onOpenJob: (String) -> Unit, onOpenSettings: () -> Unit) {
+fun JobsScreen(onCreateJob: () -> Unit, onOpenJob: (String) -> Unit, onOpenSettings: () -> Unit, onOpenTeam: () -> Unit) {
     val vm = containerViewModel { JobsViewModel(it.repository) }
     val jobs by vm.jobs.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
             PlatePairTopBar("Warranty jobs") {
+                TextButton(onClick = onOpenTeam, modifier = Modifier.heightIn(min = TouchTarget)) { Text("Team") }
                 TextButton(onClick = onOpenSettings, modifier = Modifier.heightIn(min = TouchTarget)) { Text("Device") }
             }
         },
